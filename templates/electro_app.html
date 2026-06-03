@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electro – Power Electronics Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',sans-serif;background:#f4f5f7;color:#1a1a2e;min-height:100vh}
+
+  /* NAV */
+  nav{background:#1a2238;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .nav-brand{color:#3b82f6;font-size:1.2rem;font-weight:700;text-decoration:none;letter-spacing:-.3px}
+  .nav-links{display:flex;gap:2rem}
+  .nav-links a{color:#cbd5e1;font-size:.9rem;text-decoration:none;font-weight:500;transition:color .15s}
+  .nav-links a:hover,.nav-links a.active{color:#fff}
+  .nav-dropdown{position:relative;cursor:pointer}
+  .nav-dropdown>span{color:#cbd5e1;font-size:.9rem;font-weight:500;display:flex;align-items:center;gap:4px;user-select:none}
+  .nav-dropdown>span::after{content:'▾';font-size:.7rem}
+  .dropdown-menu{display:none;position:absolute;top:calc(100%+8px);right:0;background:#1a2238;border:1px solid #2d3a54;border-radius:8px;min-width:220px;box-shadow:0 8px 24px rgba(0,0,0,.4);overflow:hidden}
+  .nav-dropdown:hover .dropdown-menu{display:block}
+  .dropdown-menu a{display:block;padding:10px 16px;color:#cbd5e1;font-size:.875rem;text-decoration:none;transition:background .1s}
+  .dropdown-menu a:hover{background:#2d3a54;color:#fff}
+  .dropdown-menu .sep{height:1px;background:#2d3a54;margin:4px 0}
+  .dropdown-menu .coming{color:#64748b;font-size:.8rem;padding:8px 16px;cursor:default}
+
+  /* PAGES */
+  .page{display:none;animation:fadeIn .2s ease}
+  .page.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* HOME */
+  .hero{background:#fff;margin:2rem;border-radius:12px;padding:4rem 2rem;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .hero h1{font-size:2rem;font-weight:700;color:#1a1a2e;margin-bottom:.75rem}
+  .hero p{color:#64748b;font-size:1rem;max-width:520px;margin:0 auto;line-height:1.6}
+  .converters-section{padding:0 2rem 2rem}
+  .converters-section h2{font-size:1.4rem;font-weight:700;margin-bottom:1.25rem;text-align:center;color:#1a1a2e}
+  .cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+  .conv-card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:1.25rem 1.5rem;cursor:pointer;transition:box-shadow .15s,border-color .15s}
+  .conv-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.1);border-color:#3b82f6}
+  .conv-card h3{font-size:1rem;font-weight:600;color:#1a1a2e;margin-bottom:.4rem}
+  .conv-card p{font-size:.875rem;color:#64748b;line-height:1.5}
+  .conv-card .badge{display:inline-block;margin-top:.5rem;font-size:.75rem;color:#94a3b8;background:#f1f5f9;padding:2px 8px;border-radius:4px}
+
+  /* CONVERTER PAGES */
+  .conv-page{padding:2rem}
+  .conv-page h1{font-size:1.6rem;font-weight:700;margin-bottom:1.5rem;color:#1a1a2e}
+  .conv-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start}
+  @media(max-width:768px){.conv-layout{grid-template-columns:1fr}}
+  .panel{background:#fff;border-radius:10px;padding:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .panel-title{font-size:1.1rem;font-weight:600;color:#1a1a2e;padding-bottom:.75rem;margin-bottom:1.25rem;border-bottom:2px solid #3b82f6}
+  .field{margin-bottom:1rem}
+  .field label{display:block;font-size:.85rem;color:#475569;margin-bottom:.35rem;font-weight:500}
+  .input-wrap{position:relative}
+  .input-wrap input{width:100%;padding:.55rem .75rem;padding-right:2.5rem;border:1px solid #e2e8f0;border-radius:7px;font-size:.95rem;color:#1a1a2e;background:#fff;transition:border-color .15s,box-shadow .15s;font-family:inherit}
+  .input-wrap input:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+  .input-unit{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);font-size:.85rem;color:#94a3b8;pointer-events:none;font-weight:500}
+  .ripple-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .calc-btn{width:100%;padding:.7rem;background:#3b82f6;color:#fff;border:none;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;margin-top:.5rem;transition:background .15s,transform .1s;font-family:inherit}
+  .calc-btn:hover{background:#2563eb}
+  .calc-btn:active{transform:scale(.98)}
+
+  /* RESULTS */
+  .result-group{margin-bottom:1.5rem}
+  .result-group-title{font-size:.9rem;font-weight:700;color:#3b82f6;margin-bottom:.75rem}
+  .result-row{display:flex;justify-content:space-between;align-items:center;padding:.55rem 0;border-bottom:1px solid #f1f5f9;font-size:.9rem}
+  .result-row:last-child{border-bottom:none}
+  .result-label{color:#64748b}
+  .result-val{font-weight:700;color:#1a1a2e;letter-spacing:-.3px}
+  .results-empty{color:#94a3b8;font-size:.9rem;text-align:center;padding:2rem 0}
+
+  /* CIRCUIT DIAGRAM */
+  .diagram-panel{margin-top:1.5rem;background:#fff;border-radius:10px;padding:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .diagram-panel h3{font-size:1rem;font-weight:600;color:#1a1a2e;margin-bottom:1rem}
+  .diagram-panel svg{display:block;margin:0 auto}
+  .diagram-caption{text-align:center;font-size:.8rem;color:#64748b;margin-top:.5rem;font-weight:600}
+  .diagram-sub{text-align:center;font-size:.75rem;color:#94a3b8;margin-top:.2rem}
+
+  /* RECTIFIER SPECIFIC */
+  .type-selector{display:flex;gap:.5rem;margin-bottom:1.25rem;flex-wrap:wrap}
+  .type-btn{padding:.45rem .9rem;font-size:.85rem;border:1px solid #e2e8f0;border-radius:6px;cursor:pointer;background:#fff;color:#475569;transition:all .15s;font-family:inherit}
+  .type-btn.active{background:#3b82f6;color:#fff;border-color:#3b82f6;font-weight:600}
+
+  /* ERROR */
+  .error-msg{color:#ef4444;font-size:.82rem;margin-top:.4rem;display:none}
+  .error-msg.show{display:block}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="#" onclick="showPage('home')">Electro</a>
+  <div class="nav-links">
+    <a href="#" onclick="showPage('home')" id="nav-home" class="active">Home</a>
+    <div class="nav-dropdown">
+      <span>Converters</span>
+      <div class="dropdown-menu">
+        <a href="#" onclick="showPage('buck')">Buck Converter (DC-DC)</a>
+        <a href="#" onclick="showPage('boost')">Boost Converter (DC-DC)</a>
+        <div class="sep"></div>
+        <a href="#" onclick="showPage('rectifier')">AC-DC Rectifier</a>
+        <a href="#" onclick="showPage('multiphase')">Multi-Phase Rectifier</a>
+        <a href="#" onclick="showPage('threephase')">3-Phase Controlled</a>
+        <div class="sep"></div>
+        <div class="coming">DC-AC Converter (Coming Soon)</div>
+        <div class="coming">AC-AC Converter (Coming Soon)</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <h1>Welcome to Electro</h1>
+    <p>Your assistant for power electronics. Calculate parameters for various electrical converters quickly and accurately.</p>
+  </div>
+  <div class="converters-section">
+    <h2>Choose a Converter</h2>
+    <div class="cards-grid">
+      <div class="conv-card" onclick="showPage('buck')">
+        <h3>Buck Converter (DC-DC)</h3>
+        <p>Step-down converter. Calculates Duty Cycle, L(min), C(min), ripple currents, and power metrics.</p>
+      </div>
+      <div class="conv-card" onclick="showPage('boost')">
+        <h3>Boost Converter (DC-DC)</h3>
+        <p>Step-up converter. Calculates Duty Cycle, L(min), C(min), ripple currents, and power metrics.</p>
+      </div>
+      <div class="conv-card" onclick="showPage('rectifier')">
+        <h3>AC-DC Rectifier</h3>
+        <p>Half-wave, full-wave centre-tap, and bridge rectifier calculations.</p>
+      </div>
+      <div class="conv-card" onclick="showPage('multiphase')">
+        <h3>Multi-Phase Rectifier</h3>
+        <p>p-phase rectifier: DC output, RMS voltage, form factor, and ripple factor.</p>
+      </div>
+      <div class="conv-card" onclick="showPage('threephase')">
+        <h3>3-Phase Fully Controlled</h3>
+        <p>Three-phase fully controlled rectifier DC output voltage for 0°–120° firing angle.</p>
+      </div>
+      <div class="conv-card" style="opacity:.6;cursor:default">
+        <h3>More</h3>
+        <p>More converter topologies and tools are on the way.</p>
+        <span class="badge">Coming Soon</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BUCK CONVERTER PAGE -->
+<div id="page-buck" class="page">
+  <div class="conv-page">
+    <h1>Buck Converter Designer</h1>
+    <div class="conv-layout">
+      <!-- INPUTS -->
+      <div>
+        <div class="panel">
+          <div class="panel-title">1. Design Parameters</div>
+          <div class="field">
+            <label>Input Voltage</label>
+            <div class="input-wrap"><input type="number" id="bk-vin" value="12" step="0.1"><span class="input-unit">V</span></div>
+          </div>
+          <div class="field">
+            <label>Output Voltage</label>
+            <div class="input-wrap"><input type="number" id="bk-vout" value="5" step="0.1"><span class="input-unit">V</span></div>
+          </div>
+          <div class="field">
+            <label>Output Current</label>
+            <div class="input-wrap"><input type="number" id="bk-iout" value="2" step="0.1"><span class="input-unit">A</span></div>
+          </div>
+          <div class="field">
+            <label>Switching Frequency</label>
+            <div class="input-wrap"><input type="number" id="bk-fs" value="10000" step="1000"><span class="input-unit">Hz</span></div>
+          </div>
+          <div class="field">
+            <label>Efficiency (η)</label>
+            <div class="input-wrap"><input type="number" id="bk-eta" value="100" min="1" max="100" step="1"><span class="input-unit">%</span></div>
+          </div>
+          <div style="margin-bottom:1rem">
+            <div class="panel-title" style="margin-top:.5rem">Design Goals (Ripples)</div>
+            <div class="ripple-row">
+              <div class="field" style="margin:0">
+                <label>Inductor Current Ripple</label>
+                <div class="input-wrap"><input type="number" id="bk-rr" value="30" step="1"><span class="input-unit">%</span></div>
+              </div>
+              <div class="field" style="margin:0">
+                <label>Output Voltage Ripple</label>
+                <div class="input-wrap"><input type="number" id="bk-rv" value="1" step="0.1"><span class="input-unit">%</span></div>
+              </div>
+            </div>
+          </div>
+          <div id="bk-err" class="error-msg"></div>
+          <button class="calc-btn" onclick="calcBuck()">Calculate</button>
+        </div>
+
+        <!-- CIRCUIT DIAGRAM -->
+        <div class="diagram-panel">
+          <h3>Circuit Diagram</h3>
+          <svg width="380" height="200" viewBox="0 0 380 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Rails -->
+            <line x1="30" y1="50" x2="350" y2="50" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="30" y1="150" x2="350" y2="150" stroke="#1a1a2e" stroke-width="1.5"/>
+            <!-- Vin source -->
+            <line x1="30" y1="50" x2="30" y2="150" stroke="#1a1a2e" stroke-width="1.5"/>
+            <circle cx="30" cy="100" r="14" stroke="#1a1a2e" stroke-width="1.5" fill="white"/>
+            <text x="30" y="96" text-anchor="middle" font-size="9" fill="#3b82f6" font-weight="700">V</text>
+            <text x="30" y="107" text-anchor="middle" font-size="9" fill="#3b82f6" font-weight="700">IN</text>
+            <!-- Cin -->
+            <line x1="75" y1="50" x2="75" y2="88" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="62" y1="88" x2="88" y2="88" stroke="#1a1a2e" stroke-width="2"/>
+            <line x1="62" y1="93" x2="88" y2="93" stroke="#1a1a2e" stroke-width="2"/>
+            <line x1="75" y1="93" x2="75" y2="150" stroke="#1a1a2e" stroke-width="1.5"/>
+            <text x="75" y="72" text-anchor="middle" font-size="9" fill="#475569">C</text>
+            <text x="75" y="79" text-anchor="middle" font-size="8" fill="#475569">IN</text>
+            <!-- Switch SW -->
+            <line x1="110" y1="50" x2="140" y2="50" stroke="#1a1a2e" stroke-width="1.5"/>
+            <circle cx="110" cy="50" r="3" fill="#1a1a2e"/>
+            <circle cx="145" cy="42" r="3" fill="#1a1a2e"/>
+            <line x1="110" y1="50" x2="143" y2="44" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="145" y1="50" x2="175" y2="50" stroke="#1a1a2e" stroke-width="1.5"/>
+            <text x="128" y="38" text-anchor="middle" font-size="9" fill="#475569">SW</text>
+            <!-- Diode D -->
+            <line x1="145" y1="50" x2="145" y2="90" stroke="#1a1a2e" stroke-width="1.5"/>
+            <polygon points="138,105 152,105 145,90" fill="#1a1a2e"/>
+            <line x1="138" y1="105" x2="152" y2="105" stroke="#1a1a2e" stroke-width="2"/>
+            <line x1="145" y1="105" x2="145" y2="150" stroke="#1a1a2e" stroke-width="1.5"/>
+            <text x="158" y="100" font-size="9" fill="#475569">D</text>
+            <!-- Inductor L -->
+            <line x1="175" y1="50" x2="195" y2="50" stroke="#1a1a2e" stroke-width="1.5"/>
+            <path d="M195 50 Q200 40 205 50 Q210 40 215 50 Q220 40 225 50 Q230 40 235 50" stroke="#1a1a2e" stroke-width="1.5" fill="none"/>
+            <line x1="235" y1="50" x2="265" y2="50" stroke="#1a1a2e" stroke-width="1.5"/>
+            <text x="215" y="36" text-anchor="middle" font-size="9" fill="#475569">L</text>
+            <!-- Cout -->
+            <line x1="285" y1="50" x2="285" y2="88" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="272" y1="88" x2="298" y2="88" stroke="#1a1a2e" stroke-width="2"/>
+            <line x1="272" y1="93" x2="298" y2="93" stroke="#1a1a2e" stroke-width="2"/>
+            <line x1="285" y1="93" x2="285" y2="150" stroke="#1a1a2e" stroke-width="1.5"/>
+            <text x="285" y="72" text-anchor="middle" font-size="9" fill="#475569">C</text>
+            <text x="285" y="79" text-anchor="middle" font-size="8" fill="#475569">OUT</text>
+            <!-- Output node & Iout arrow -->
+            <line x1="285" y1="50" x2="320" y2="50" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="320" y1="50" x2="350" y2="50" stroke="#1a1a2e" stroke-width="1.5"/>
+            <polygon points="330,46 342,50 330,54" fill="#1a1a2e"/>
+            <text x="340" y="42" text-anchor="middle" font-size="9" fill="#475569">I</text>
+            <text x="346" y="42" font-size="7" fill="#475569">OUT</text>
+            <!-- Vout label -->
+            <line x1="350" y1="50" x2="350" y2="150" stroke="#1a1a2e" stroke-width="1.5"/>
+            <text x="360" y="95" text-anchor="start" font-size="9" fill="#3b82f6" font-weight="700">V</text>
+            <text x="360" y="103" text-anchor="start" font-size="7" fill="#3b82f6" font-weight="700">OUT</text>
+            <!-- GND symbols -->
+            <line x1="30" y1="150" x2="30" y2="160" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="23" y1="160" x2="37" y2="160" stroke="#1a1a2e" stroke-width="2"/>
+            <line x1="26" y1="163" x2="34" y2="163" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="29" y1="166" x2="31" y2="166" stroke="#1a1a2e" stroke-width="1"/>
+            <line x1="145" y1="150" x2="145" y2="160" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="138" y1="160" x2="152" y2="160" stroke="#1a1a2e" stroke-width="2"/>
+            <line x1="141" y1="163" x2="149" y2="163" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="144" y1="166" x2="146" y2="166" stroke="#1a1a2e" stroke-width="1"/>
+            <line x1="285" y1="150" x2="285" y2="160" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="278" y1="160" x2="292" y2="160" stroke="#1a1a2e" stroke-width="2"/>
+            <line x1="281" y1="163" x2="289" y2="163" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="284" y1="166" x2="286" y2="166" stroke="#1a1a2e" stroke-width="1"/>
+            <!-- IIN arrow label -->
+            <text x="54" y="43" text-anchor="middle" font-size="9" fill="#475569">I</text>
+            <text x="60" y="43" font-size="7" fill="#475569">IN</text>
+            <polygon points="44,47 56,43 44,39" fill="#475569"/>
+          </svg>
+          <div class="diagram-caption">Figure 1. Buck Converter Power Stage</div>
+          <div class="diagram-sub">Figure 1. Buck Converter Power Stage</div>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <div class="panel" id="bk-results-panel">
+        <div class="panel-title">2. Calculated Parameters</div>
+        <div class="results-empty">Enter parameters and click Calculate.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOOST CONVERTER PAGE -->
+<div id="page-boost" class="page">
+  <div class="conv-page">
+    <h1>Boost Converter Designer</h1>
+    <div class="conv-layout">
+      <div>
+        <div class="panel">
+          <div class="panel-title">1. Design Parameters</div>
+          <div class="field">
+            <label>Input Voltage</label>
+            <div class="input-wrap"><input type="number" id="bo-vin" value="5" step="0.1"><span class="input-unit">V</span></div>
+          </div>
+          <div class="field">
+            <label>Output Voltage</label>
+            <div class="input-wrap"><input type="number" id="bo-vout" value="12" step="0.1"><span class="input-unit">V</span></div>
+          </div>
+          <div class="field">
+            <label>Output Current</label>
+            <div class="input-wrap"><input type="number" id="bo-iout" value="1" step="0.1"><span class="input-unit">A</span></div>
+          </div>
+          <div class="field">
+            <label>Switching Frequency</label>
+            <div class="input-wrap"><input type="number" id="bo-fs" value="100000" step="1000"><span class="input-unit">Hz</span></div>
+          </div>
+          <div class="field">
+            <label>Efficiency (η)</label>
+            <div class="input-wrap"><input type="number" id="bo-eta" value="100" min="1" max="100" step="1"><span class="input-unit">%</span></div>
+          </div>
+          <div style="margin-bottom:1rem">
+            <div class="panel-title" style="margin-top:.5rem">Design Goals (Ripples)</div>
+            <div class="ripple-row">
+              <div class="field" style="margin:0">
+                <label>Inductor Current Ripple</label>
+                <div class="input-wrap"><input type="number" id="bo-rr" value="30" step="1"><span class="input-unit">%</span></div>
+              </div>
+              <div class="field" style="margin:0">
+                <label>Output Voltage Ripple</label>
+                <div class="input-wrap"><input type="number" id="bo-rv" value="1" step="0.1"><span class="input-unit">%</span></div>
+              </div>
+            </div>
+          </div>
+          <div id="bo-err" class="error-msg"></div>
+          <button class="calc-btn" onclick="calcBoost()">Calculate</button>
+        </div>
+
+        <!-- BOOST CIRCUIT DIAGRAM -->
+        <div class="diagram-panel">
+          <h3>Circuit Diagram</h3>
+          <svg width="380" height="200" viewBox="0 0 380 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="30" y1="50" x2="350" y2="50" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="30" y1="150" x2="350" y2="150" stroke="#1a1a2e" stroke-width="1.5"/>
+            <!-- Vin -->
+            <line x1="30" y1="50" x2="30" y2="150" stroke="#1a1a2e" stroke-width="1.5"/>
+            <circle cx="30" cy="100" r="14" stroke="#1a1a2e" stroke-width="1.5" fill="white"/>
+            <text x="30" y="96" text-anchor="middle" font-size="9" fill="#3b82f6" font-weight="700">V</text>
+            <text x="30" y="107" text-anchor="middle" font-size="9" fill="#3b82f6" font-weight="700">IN</text>
+            <!-- Inductor L -->
+            <line x1="65" y1="50" x2="85" y2="50" stroke="#1a1a2e" stroke-width="1.5"/>
+            <path d="M85 50 Q90 40 95 50 Q100 40 105 50 Q110 40 115 50 Q120 40 125 50" stroke="#1a1a2e" stroke-width="1.5" fill="none"/>
+            <line x1="125" y1="50" x2="155" y2="50" stroke="#1a1a2e" stroke-width="1.5"/>
+            <text x="105" y="36" text-anchor="middle" font-size="9" fill="#475569">L</text>
+            <!-- Switch SW (to ground) -->
+            <line x1="155" y1="50" x2="155" y2="85" stroke="#1a1a2e" stroke-width="1.5"/>
+            <circle cx="155" cy="85" r="3" fill="#1a1a2e"/>
+            <circle cx="162" cy="105" r="3" fill="#1a1a2e"/>
+            <line x1="155" y1="85" x2="160" y2="103" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="155" y1="110" x2="155" y2="150" stroke="#1a1a2e" stroke-width="1.5"/>
+            <text x="168" y="100" font-size="9" fill="#475569">SW</text>
+            <!-- Diode D (series) -->
+            <line x1="155" y1="50" x2="200" y2="50" stroke="#1a1a2e" stroke-width="1.5"/>
+            <polygon points="200,44 215,50 200,56" fill="#1a1a2e"/>
+            <line x1="215" y1="44" x2="215" y2="56" stroke="#1a1a2e" stroke-width="2"/>
+            <line x1="215" y1="50" x2="250" y2="50" stroke="#1a1a2e" stroke-width="1.5"/>
+            <text x="207" y="38" text-anchor="middle" font-size="9" fill="#475569">D</text>
+            <!-- Cout -->
+            <line x1="270" y1="50" x2="270" y2="88" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="257" y1="88" x2="283" y2="88" stroke="#1a1a2e" stroke-width="2"/>
+            <line x1="257" y1="93" x2="283" y2="93" stroke="#1a1a2e" stroke-width="2"/>
+            <line x1="270" y1="93" x2="270" y2="150" stroke="#1a1a2e" stroke-width="1.5"/>
+            <text x="270" y="73" text-anchor="middle" font-size="9" fill="#475569">C</text>
+            <text x="270" y="80" text-anchor="middle" font-size="8" fill="#475569">OUT</text>
+            <!-- Vout -->
+            <line x1="270" y1="50" x2="320" y2="50" stroke="#1a1a2e" stroke-width="1.5"/>
+            <polygon points="308,46 320,50 308,54" fill="#1a1a2e"/>
+            <line x1="320" y1="50" x2="350" y2="50" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="350" y1="50" x2="350" y2="150" stroke="#1a1a2e" stroke-width="1.5"/>
+            <text x="358" y="95" text-anchor="start" font-size="9" fill="#3b82f6" font-weight="700">V</text>
+            <text x="358" y="103" text-anchor="start" font-size="7" fill="#3b82f6" font-weight="700">OUT</text>
+            <!-- GND -->
+            <line x1="30" y1="150" x2="30" y2="160" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="23" y1="160" x2="37" y2="160" stroke="#1a1a2e" stroke-width="2"/>
+            <line x1="26" y1="163" x2="34" y2="163" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="29" y1="166" x2="31" y2="166" stroke="#1a1a2e" stroke-width="1"/>
+            <line x1="155" y1="150" x2="155" y2="160" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="148" y1="160" x2="162" y2="160" stroke="#1a1a2e" stroke-width="2"/>
+            <line x1="151" y1="163" x2="159" y2="163" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="154" y1="166" x2="156" y2="166" stroke="#1a1a2e" stroke-width="1"/>
+            <line x1="270" y1="150" x2="270" y2="160" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="263" y1="160" x2="277" y2="160" stroke="#1a1a2e" stroke-width="2"/>
+            <line x1="266" y1="163" x2="274" y2="163" stroke="#1a1a2e" stroke-width="1.5"/>
+            <line x1="269" y1="166" x2="271" y2="166" stroke="#1a1a2e" stroke-width="1"/>
+            <text x="47" y="43" text-anchor="middle" font-size="9" fill="#475569">I</text>
+            <text x="53" y="43" font-size="7" fill="#475569">IN</text>
+            <polygon points="38,47 50,43 38,39" fill="#475569"/>
+          </svg>
+          <div class="diagram-caption">Figure 2. Boost Converter Power Stage</div>
+          <div class="diagram-sub">Figure 2. Boost Converter Power Stage</div>
+        </div>
+      </div>
+
+      <div class="panel" id="bo-results-panel">
+        <div class="panel-title">2. Calculated Parameters</div>
+        <div class="results-empty">Enter parameters and click Calculate.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RECTIFIER PAGE -->
+<div id="page-rectifier" class="page">
+  <div class="conv-page">
+    <h1>AC-DC Rectifier</h1>
+    <div class="conv-layout">
+      <div class="panel">
+        <div class="panel-title">1. Design Parameters</div>
+        <div style="margin-bottom:1rem">
+          <label style="font-size:.85rem;color:#475569;font-weight:500;display:block;margin-bottom:.5rem">Rectifier Type</label>
+          <div class="type-selector">
+            <button class="type-btn active" onclick="setRectType('hw',this)">Half-Wave</button>
+            <button class="type-btn" onclick="setRectType('fw',this)">Full-Wave (Centre-Tap)</button>
+            <button class="type-btn" onclick="setRectType('fwb',this)">Full-Wave (Bridge)</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Secondary Peak Voltage Vm</label>
+          <div class="input-wrap"><input type="number" id="rect-vm" value="24" step="0.1"><span class="input-unit">V</span></div>
+        </div>
+        <div class="field">
+          <label>Load Resistance R<sub>L</sub></label>
+          <div class="input-wrap"><input type="number" id="rect-rl" value="100" step="1"><span class="input-unit">Ω</span></div>
+        </div>
+        <button class="calc-btn" onclick="calcRectifier()">Calculate</button>
+      </div>
+      <div class="panel" id="rect-results-panel">
+        <div class="panel-title">2. Calculated Parameters</div>
+        <div class="results-empty">Enter parameters and click Calculate.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MULTIPHASE PAGE -->
+<div id="page-multiphase" class="page">
+  <div class="conv-page">
+    <h1>Multi-Phase Rectifier</h1>
+    <div class="conv-layout">
+      <div class="panel">
+        <div class="panel-title">1. Design Parameters</div>
+        <div class="field">
+          <label>Secondary Peak Voltage Vm</label>
+          <div class="input-wrap"><input type="number" id="mp-vm" value="24" step="0.1"><span class="input-unit">V</span></div>
+        </div>
+        <div class="field">
+          <label>Number of Phases (p ≥ 2)</label>
+          <div class="input-wrap"><input type="number" id="mp-p" value="3" min="2" step="1"><span class="input-unit">—</span></div>
+        </div>
+        <button class="calc-btn" onclick="calcMultiPhase()">Calculate</button>
+      </div>
+      <div class="panel" id="mp-results-panel">
+        <div class="panel-title">2. Calculated Parameters</div>
+        <div class="results-empty">Enter parameters and click Calculate.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3-PHASE CONTROLLED PAGE -->
+<div id="page-threephase" class="page">
+  <div class="conv-page">
+    <h1>3-Phase Fully Controlled Rectifier</h1>
+    <div class="conv-layout">
+      <div class="panel">
+        <div class="panel-title">1. Design Parameters</div>
+        <div class="field">
+          <label>Secondary Peak Phase Voltage Vm</label>
+          <div class="input-wrap"><input type="number" id="tp-vm" value="100" step="0.1"><span class="input-unit">V</span></div>
+        </div>
+        <div class="field">
+          <label>Firing Angle α (0° – 120°)</label>
+          <div class="input-wrap"><input type="number" id="tp-alpha" value="30" min="0" max="120" step="1"><span class="input-unit">°</span></div>
+        </div>
+        <div id="tp-err" class="error-msg"></div>
+        <button class="calc-btn" onclick="calc3Phase()">Calculate</button>
+      </div>
+      <div class="panel" id="tp-results-panel">
+        <div class="panel-title">2. Calculated Parameters</div>
+        <div class="results-empty">Enter parameters and click Calculate.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── PAGE NAVIGATION ──────────────────────────────────────────
+let rectType = 'hw';
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  if(id === 'home') document.getElementById('nav-home').classList.add('active');
+  window.scrollTo(0,0);
+  return false;
+}
+function setRectType(t, btn) {
+  rectType = t;
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── FORMATTING HELPERS ───────────────────────────────────────
+function fmtSI(v, unit) {
+  const abs = Math.abs(v);
+  if(abs === 0) return '0.000 ' + unit;
+  if(abs >= 1e6)  return (v/1e6).toFixed(3) + ' M' + unit;
+  if(abs >= 1e3)  return (v/1e3).toFixed(3) + ' k' + unit;
+  if(abs >= 1)    return v.toFixed(3) + ' ' + unit;
+  if(abs >= 1e-3) return (v*1e3).toFixed(3) + ' m' + unit;
+  if(abs >= 1e-6) return (v*1e6).toFixed(3) + ' μ' + unit;
+  return (v*1e9).toFixed(3) + ' n' + unit;
+}
+function fmtPct(v) { return v.toFixed(2) + ' %'; }
+function fmtFixed(v, d, unit) { return v.toFixed(d) + ' ' + unit; }
+
+function renderResults(panelId, groups) {
+  const panel = document.getElementById(panelId);
+  let html = '<div class="panel-title">2. Calculated Parameters</div>';
+  groups.forEach(g => {
+    html += `<div class="result-group"><div class="result-group-title">${g.title}</div>`;
+    g.rows.forEach(r => {
+      html += `<div class="result-row"><span class="result-label">${r.label}</span><span class="result-val">${r.value}</span></div>`;
+    });
+    html += '</div>';
+  });
+  panel.innerHTML = html;
+}
+
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.classList.add('show');
+}
+function hideErr(id) {
+  const el = document.getElementById(id);
+  el.textContent = ''; el.classList.remove('show');
+}
+
+// ── BUCK CONVERTER ────────────────────────────────────────────
+// Equations (verified against reference screenshots):
+// D = Vout / (Vin * η)
+// IL_avg = Iout  (CCM)
+// L = Vout*(Vin-Vout) / (ΔiL_ratio * Iout * fs * Vin)
+// ΔiL = (Vin-Vout)*D / (fs*L)   [cross-check: = ΔiL_ratio * Iout]
+// Cout = ΔiL / (8 * fs * ΔVout)   where ΔVout = rv_ratio * Vout
+// iSW_max = Iout + ΔiL/2
+// R = Vout/Iout, Pin = Pout/η, Pout = Vout*Iout
+function calcBuck() {
+  hideErr('bk-err');
+  const Vin  = parseFloat(document.getElementById('bk-vin').value);
+  const Vout = parseFloat(document.getElementById('bk-vout').value);
+  const Iout = parseFloat(document.getElementById('bk-iout').value);
+  const fs   = parseFloat(document.getElementById('bk-fs').value);
+  const eta  = parseFloat(document.getElementById('bk-eta').value) / 100;
+  const rr   = parseFloat(document.getElementById('bk-rr').value) / 100;
+  const rv   = parseFloat(document.getElementById('bk-rv').value) / 100;
+
+  if(Vin <= Vout) { showErr('bk-err','Input voltage must be greater than output voltage for a buck converter.'); return; }
+  if(eta <= 0 || eta > 1) { showErr('bk-err','Efficiency must be between 1% and 100%.'); return; }
+
+  const D     = Vout / (Vin * eta);
+  if(D >= 1) { showErr('bk-err','Duty cycle ≥ 100%. Check your input values.'); return; }
+
+  const R     = Vout / Iout;
+  const IL    = Iout;                                   // avg inductor current = Iout in CCM
+  const L     = Vout * (Vin - Vout) / (rr * Iout * fs * Vin);
+  const dIL   = (Vin - Vout) * D / (fs * L);            // = rr * Iout by design
+  const iSW   = Iout + dIL / 2;
+  const Cout  = dIL / (8 * fs * rv * Vout);
+  const dVout = rv * Vout;
+  const Pout  = Vout * Iout;
+  const Pin   = Pout / eta;
+
+  renderResults('bk-results-panel', [
+    { title: 'Calculated Parameters', rows: [
+      { label: 'Duty Cycle (D)',              value: fmtPct(D * 100) },
+      { label: 'Load Resistance (R)',          value: fmtFixed(R, 2, 'Ω') },
+      { label: 'Avg. Inductor Current (IL)',   value: fmtFixed(IL, 3, 'A') },
+      { label: 'Input Power (Pin)',            value: fmtFixed(Pin, 2, 'W') },
+      { label: 'Output Power (Pout)',          value: fmtFixed(Pout, 2, 'W') },
+    ]},
+    { title: 'Required Components', rows: [
+      { label: 'Min. Inductance (L)',          value: fmtSI(L, 'H') },
+      { label: 'Min. Capacitance (C)',         value: fmtSI(Cout, 'F') },
+    ]},
+    { title: 'Design Ripples', rows: [
+      { label: 'Inductor Ripple Current (ΔIL)',value: fmtFixed(dIL, 3, 'A') },
+      { label: 'Output Ripple Voltage (ΔVc)',  value: fmtFixed(dVout, 3, 'V') },
+      { label: 'Max Switch Current',           value: fmtFixed(iSW, 3, 'A') },
+    ]},
+  ]);
+}
+
+// ── BOOST CONVERTER ───────────────────────────────────────────
+// Equations (verified against reference screenshots):
+// D = 1 - (Vin * η) / Vout
+// IL_avg = Iout / (1-D)     [inductor carries averaged input current]
+// L = Vin*D / (ΔiL_ratio * IL_avg * fs)
+// ΔiL = Vin*D / (fs*L)
+// Cout = Iout*D / (fs * ΔVout)
+// iSW_max = IL_avg + ΔiL/2
+function calcBoost() {
+  hideErr('bo-err');
+  const Vin  = parseFloat(document.getElementById('bo-vin').value);
+  const Vout = parseFloat(document.getElementById('bo-vout').value);
+  const Iout = parseFloat(document.getElementById('bo-iout').value);
+  const fs   = parseFloat(document.getElementById('bo-fs').value);
+  const eta  = parseFloat(document.getElementById('bo-eta').value) / 100;
+  const rr   = parseFloat(document.getElementById('bo-rr').value) / 100;
+  const rv   = parseFloat(document.getElementById('bo-rv').value) / 100;
+
+  if(Vin >= Vout) { showErr('bo-err','Input voltage must be less than output voltage for a boost converter.'); return; }
+  if(eta <= 0 || eta > 1) { showErr('bo-err','Efficiency must be between 1% and 100%.'); return; }
+
+  const D     = 1 - (Vin * eta) / Vout;
+  if(D <= 0 || D >= 1) { showErr('bo-err','Invalid duty cycle. Check input values.'); return; }
+
+  const R     = Vout / Iout;
+  const IL    = Iout / (1 - D);                         // avg inductor current
+  const L     = Vin * D / (rr * IL * fs);
+  const dIL   = Vin * D / (fs * L);
+  const iSW   = IL + dIL / 2;
+  const dVout = rv * Vout;
+  const Cout  = Iout * D / (fs * dVout);
+  const Pout  = Vout * Iout;
+  const Pin   = Pout / eta;
+
+  renderResults('bo-results-panel', [
+    { title: 'Calculated Parameters', rows: [
+      { label: 'Duty Cycle (D)',              value: fmtPct(D * 100) },
+      { label: 'Load Resistance (R)',          value: fmtFixed(R, 2, 'Ω') },
+      { label: 'Avg. Inductor Current (IL)',   value: fmtFixed(IL, 3, 'A') },
+      { label: 'Input Power (Pin)',            value: fmtFixed(Pin, 2, 'W') },
+      { label: 'Output Power (Pout)',          value: fmtFixed(Pout, 2, 'W') },
+    ]},
+    { title: 'Required Components', rows: [
+      { label: 'Min. Inductance (L)',          value: fmtSI(L, 'H') },
+      { label: 'Min. Capacitance (C)',         value: fmtSI(Cout, 'F') },
+    ]},
+    { title: 'Design Ripples', rows: [
+      { label: 'Inductor Ripple Current (ΔIL)',value: fmtFixed(dIL, 3, 'A') },
+      { label: 'Output Ripple Voltage (ΔVc)',  value: fmtFixed(dVout, 3, 'V') },
+      { label: 'Max Switch Current',           value: fmtFixed(iSW, 3, 'A') },
+    ]},
+  ]);
+}
+
+// ── RECTIFIER ─────────────────────────────────────────────────
+function calcRectifier() {
+  const Vm = parseFloat(document.getElementById('rect-vm').value);
+  const RL = parseFloat(document.getElementById('rect-rl').value);
+
+  let rows;
+  if(rectType === 'hw') {
+    const Vdc  = Vm / Math.PI;
+    const Vrms = Vm / 2;
+    const Idc  = Vdc / RL;
+    const Irms = Vrms / RL;
+    const FF   = Math.PI / 2;
+    const eff  = Math.pow(1/FF, 2) * 100;
+    const RF   = Math.sqrt(FF*FF - 1);
+    rows = [
+      { title: 'Voltage & Current', rows: [
+        { label: 'DC Output Voltage (Vdc)',  value: fmtFixed(Vdc, 3, 'V') },
+        { label: 'RMS Voltage (Vrms)',       value: fmtFixed(Vrms, 3, 'V') },
+        { label: 'DC Output Current (Idc)',  value: fmtFixed(Idc*1000, 3, 'mA') },
+        { label: 'RMS Current (Irms)',       value: fmtFixed(Irms*1000, 3, 'mA') },
+      ]},
+      { title: 'Performance Metrics', rows: [
+        { label: 'Form Factor (FF)',         value: fmtFixed(FF, 4, '') },
+        { label: 'Rectifier Efficiency',    value: fmtFixed(eff, 2, '%') },
+        { label: 'Ripple Factor (RF)',       value: fmtFixed(RF, 4, '') },
+        { label: 'TUF',                      value: '0.2870' },
+      ]},
+    ];
+  } else {
+    const Vdc  = 2 * Vm / Math.PI;
+    const Vrms = Vm / Math.sqrt(2);
+    const Idc  = Vdc / RL;
+    const Irms = Vrms / RL;
+    const FF   = Math.PI / (2 * Math.sqrt(2));
+    const eff  = Math.pow(1/FF, 2) * 100;
+    const RF   = Math.sqrt(FF*FF - 1);
+    const TUF  = rectType === 'fwb' ? 0.8120 : 0.6930;
+    rows = [
+      { title: 'Voltage & Current', rows: [
+        { label: 'DC Output Voltage (Vdc)',  value: fmtFixed(Vdc, 3, 'V') },
+        { label: 'RMS Voltage (Vrms)',       value: fmtFixed(Vrms, 3, 'V') },
+        { label: 'DC Output Current (Idc)',  value: fmtFixed(Idc*1000, 3, 'mA') },
+        { label: 'RMS Current (Irms)',       value: fmtFixed(Irms*1000, 3, 'mA') },
+      ]},
+      { title: 'Performance Metrics', rows: [
+        { label: 'Form Factor (FF)',         value: fmtFixed(FF, 4, '') },
+        { label: 'Rectifier Efficiency',    value: fmtFixed(eff, 2, '%') },
+        { label: 'Ripple Factor (RF)',       value: fmtFixed(RF, 4, '') },
+        { label: 'TUF',                      value: TUF.toFixed(4) },
+      ]},
+    ];
+  }
+  renderResults('rect-results-panel', rows);
+}
+
+// ── MULTI-PHASE RECTIFIER ─────────────────────────────────────
+// Vdc  = Vm * (p/π) * sin(π/p)
+// Vrms = Vm * √[ ½ * (1 + sin(2π/p)/(2π/p)) ]
+function calcMultiPhase() {
+  const Vm = parseFloat(document.getElementById('mp-vm').value);
+  const p  = parseInt(document.getElementById('mp-p').value);
+  if(p < 2) { alert('Number of phases must be ≥ 2'); return; }
+
+  const Vdc  = Vm * (p / Math.PI) * Math.sin(Math.PI / p);
+  const Vrms = Vm * Math.sqrt(0.5 * (1 + Math.sin(2*Math.PI/p) / (2*Math.PI/p)));
+  const FF   = Vrms / Vdc;
+  const RF   = Math.sqrt(FF*FF - 1);
+
+  renderResults('mp-results-panel', [
+    { title: 'Calculated Parameters', rows: [
+      { label: 'DC Output Voltage (Vdc)',    value: fmtFixed(Vdc, 4, 'V') },
+      { label: 'RMS Load Voltage (Vrms)',    value: fmtFixed(Vrms, 4, 'V') },
+      { label: 'Form Factor (FF)',            value: fmtFixed(FF, 4, '') },
+      { label: 'Ripple Factor (RF)',          value: fmtFixed(RF, 4, '') },
+    ]},
+  ]);
+}
+
+// ── 3-PHASE FULLY CONTROLLED ──────────────────────────────────
+// Vdo = Vm * 3√3 / π
+// 0° ≤ α ≤ 60°:  Vdc = Vdo * cos(α)
+// 60° < α ≤ 120°: Vdc = Vdo * (1 + cos(α + 60°))
+function calc3Phase() {
+  hideErr('tp-err');
+  const Vm    = parseFloat(document.getElementById('tp-vm').value);
+  const alpha = parseFloat(document.getElementById('tp-alpha').value);
+
+  if(alpha < 0 || alpha > 120) { showErr('tp-err','Firing angle must be between 0° and 120°.'); return; }
+
+  const aRad = alpha * Math.PI / 180;
+  const Vdo  = Vm * 3 * Math.sqrt(3) / Math.PI;
+  let Vdc;
+  if(alpha <= 60) {
+    Vdc = Vdo * Math.cos(aRad);
+  } else {
+    Vdc = Vdo * (1 + Math.cos(aRad + Math.PI/3));
+  }
+
+  renderResults('tp-results-panel', [
+    { title: 'Calculated Parameters', rows: [
+      { label: 'Base DC Voltage Vdo (α=0°)',  value: fmtFixed(Vdo, 3, 'V') },
+      { label: 'DC Output Voltage (Vdc)',      value: fmtFixed(Vdc, 3, 'V') },
+      { label: 'Normalised (Vdc / Vdo)',       value: fmtFixed(Vdc/Vdo, 4, '') },
+      { label: 'Firing Angle (α)',             value: fmtFixed(alpha, 1, '°') },
+      { label: 'Region',                       value: alpha <= 60 ? '1  (0° – 60°)' : '2  (60° – 120°)' },
+    ]},
+  ]);
+}
+</script>
+</body>
+</html>
